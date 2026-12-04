@@ -154,7 +154,7 @@
   function paintPlan(){
     const plan=state.requestPlan || selectedPlan;
     for(const radio of document.querySelectorAll('[name=plan]'))radio.checked=radio.value===plan;
-    for(const item of catalog?.plans || [])document.querySelector('[data-plan-price="'+item.id+'"]').textContent=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(item.amountMinor/100);
+    for(const item of catalog?.plans || [])document.querySelector('[data-plan-price="'+item.id+'"]').textContent=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'RUB',minimumFractionDigits:Number.isInteger(item.amountMinor/100)?0:2,maximumFractionDigits:2}).format(item.amountMinor/100);
     el('pay-amount').textContent=document.querySelector('[data-plan-price="'+plan+'"]').textContent;
   }
   function validCatalog(config){return config.environment==='production' && config.homeRegion==='ru' && config.autoRenew===false && config.termsVersion==='2026-10-26-web-1' && APPS.every(app=>config.sharedApps?.includes(app)) && ['rub_month','rub_year'].every((id,i)=>config.plans?.some(p=>p.id===id && p.currency==='RUB' && p.months===(i?12:1) && Number.isSafeInteger(p.amountMinor) && p.amountMinor>0));}
