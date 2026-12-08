@@ -1,2 +1,70 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fcf7e9"><title>Драконьи острова — Raccoon App Labs</title><meta name="description" content="Спасайте пухляшей в полёте и возвращайте жизнь своему острову. Приключенческая игра для Android."><link rel="canonical" href="https://neonwallkicker.ru/apps/dragon-islands/"><meta property="og:image" content="https://neonwallkicker.ru/apps/dragon-islands/islands.webp"><link rel="icon" href="/assets/favicon.webp"><link rel="stylesheet" href="/assets/fonts/manrope.css"><link rel="stylesheet" href="/apps/dragon-islands/game.css"></head><body><header><nav><a href="/">Raccoon App Labs</a><a href="/#apps">Все приложения</a></nav></header><main><section class="hero"><div><p class="platform">Приключения для Android</p><h1>Драконьи острова</h1><p class="intro">Подхватите пухляша в пузырь и донесите до гнезда. С каждым вылетом на родном острове становится чуть оживлённее.</p><a class="action" href="#flight">Посмотреть игру ↓</a></div><img src="islands.webp" width="1024" height="500" alt="Дракончик пролетает над гнездом и зелёными островами"></section><section id="flight"><h2>В полёте и дома</h2><p>Пять глав, 50 уровней и шесть драконов. Начните с Пузырьком и возвращайтесь на знакомые маршруты с новыми спутниками, чтобы открыть тайные проходы.</p><div class="gallery"><figure><a href="lagoon.webp"><img src="lagoon.webp" width="1280" height="720" loading="lazy" alt="Дракон летит над лагуной между гейзерами"></a><figcaption>Полёт над лагуной</figcaption></figure><figure><a href="garden.webp"><img src="garden.webp" width="1280" height="720" loading="lazy" alt="Дракон в саду среди подвесных препятствий"></a><figcaption>Спасательная вылазка в сад</figcaption></figure><figure><a href="atelier.webp"><img src="atelier.webp" width="1280" height="720" loading="lazy" alt="В ателье открыт выбор наряда для дракона Капли"></a><figcaption>В ателье у Капли</figcaption></figure></div></section><section class="note"><h2>Играйте в своём темпе</h2><p>Кампания работает без интернета на Android 8 и новее. Подберите размер кнопок, включите помощь или перенесите управление под левую руку. Прогресс можно сохранить в файл и перенести на другое устройство.</p></section></main><footer><a href="/apps/dragon-islands/">Драконьи острова</a><a href="/apps/dragon-islands/privacy/">Политика конфиденциальности</a><a href="mailto:raccoon.app.labs@gmail.com">Поддержка</a></footer></body></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18392e">
+  <title>Драконьи острова — Raccoon App Labs</title>
+  <meta name="description" content="Отправьте Пузырька в полёт, познакомьтесь с шестью драконами и загляните в островную мастерскую. Уютное приключение для Android.">
+  <link rel="canonical" href="https://neonwallkicker.ru/apps/dragon-islands/">
+  <meta property="og:image" content="https://neonwallkicker.ru/apps/dragon-islands/islands.webp">
+  <link rel="icon" href="/assets/favicon.webp">
+  <link rel="stylesheet" href="/assets/fonts/manrope.css">
+  <link rel="stylesheet" href="archipelago.css?v=1">
+  <link rel="preload" as="image" href="art/archipelago.webp" fetchpriority="high">
+  <script src="flight.js?v=1" defer></script>
+</head>
+<body>
+<a class="skip" href="#guide">Перейти к путеводителю</a>
+<main>
+<section class="cover" aria-labelledby="name">
+  <div class="scenery" aria-hidden="true"><div class="horizon"></div><div class="dusk"></div><div class="stars"></div></div>
+  <div class="shade"></div>
+  <header class="mast wrap">
+    <a class="brand" href="/"><img src="/assets/favicon.webp" width="36" height="36" alt="">Raccoon App Labs</a>
+    <nav aria-label="По странице"><a href="#guide">Драконы</a><a href="#album">Фотоальбом</a></nav>
+    <a class="all" href="/#apps">Все приложения <span aria-hidden="true">↗</span></a>
+  </header>
+  <div class="scene wrap">
+    <div class="cover-copy">
+      <p class="eyebrow"><span class="star" aria-hidden="true">✦</span> Приключение для Android</p>
+      <h1 id="name">Драконьи<br><em>острова</em></h1>
+      <p class="lead">Маленький дракон, потерявшийся пухляш и целое небо между ними. Помогите Пузырьку вернуть пассажира в гнездо.</p>
+      <div class="actions"><button type="button" class="launch js-only"><span class="wing-icon" aria-hidden="true">➤</span><span class="launch-label">Спасти пухляша</span></button><a href="#guide" class="text-link">К драконам <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <div class="airspace">
+      <div class="orbit" aria-hidden="true"></div>
+      <div class="carrier"><img class="pilot" src="art/pilot.webp" width="760" height="559" alt="Зелёный дракончик Пузырёк в полёте"><span class="carried" aria-hidden="true"><img src="art/passenger.webp" alt=""></span></div>
+      <div class="waiting" aria-hidden="true"><img src="art/passenger.webp" alt=""></div>
+      <img class="safe" src="art/passenger.webp" alt="" aria-hidden="true">
+      <div class="flight-caption" role="status" aria-live="polite">Пузырёк <i>в полёте</i></div>
+      <div class="sky-controls js-only"><button class="sky-switch" aria-pressed="false" aria-label="Сумерки"><span aria-hidden="true">☾</span> Сумерки</button><button class="motion" aria-pressed="false" aria-label="Пауза анимации"><span aria-hidden="true">Ⅱ</span></button></div>
+    </div>
+  </div>
+  <img class="foreground" src="art/canopy.webp" alt="" aria-hidden="true">
+</section>
+<div class="facts"><div class="wrap"><span><strong>50</strong> уровней</span><b aria-hidden="true">✧</b><span><strong>5</strong> глав</span><b aria-hidden="true">✧</b><span><strong>6</strong> драконов</span><b aria-hidden="true">✧</b><span class="offline">Кампания без интернета</span></div></div>
+<section class="guide wrap" id="guide" aria-labelledby="guide-title">
+  <div class="section-head"><div><p class="kicker"><span aria-hidden="true">✦</span> Полевой справочник</p><h2 id="guide-title">Знакомые <em>крылья</em></h2></div><p>Пузырёк летит с вами с самого начала. По пути к нему присоединятся ещё пять спутников. Выберите дракона, чтобы узнать его характер и умение.</p></div>
+  <div class="guidebook">
+    <div class="specimen"><div class="ring" aria-hidden="true"></div><div class="portrait-frame"><img id="portrait" src="art/face-bubble.webp" alt="Портрет Пузырька" width="400" height="330" loading="lazy"></div><div class="plate"><span aria-hidden="true">✦</span> <span id="plate-count">01 / 06</span></div></div>
+    <div class="entry" aria-live="polite" aria-atomic="true"><div class="entry-inner"><p id="entry-level" class="kicker">С первого вылета</p><h3 id="entry-name">Пузырёк</h3><p class="personality" id="entry-personality">Пытается выглядеть грозным, но улыбается после каждого спасения.</p><div class="ability"><span class="spark" aria-hidden="true">✧</span><div><h4 id="entry-ability">Мыльная страховка</h4><p id="entry-power">Щит на 2,4 секунды блокирует один удар по дракону или пассажиру.</p></div></div></div></div>
+  </div>
+  <div class="roster js-only" aria-label="Выбрать дракона"><button type="button" data-dragon="bubble" aria-pressed="true"><img src="art/face-bubble.webp" width="48" height="42" alt="" loading="lazy"><span>Пузырёк</span></button>
+<button type="button" data-dragon="ember" aria-pressed="false"><img src="art/face-ember.webp" width="48" height="42" alt="" loading="lazy"><span>Искорка</span></button>
+<button type="button" data-dragon="drop" aria-pressed="false"><img src="art/face-drop.webp" width="48" height="42" alt="" loading="lazy"><span>Капля</span></button>
+<button type="button" data-dragon="rustle" aria-pressed="false"><img src="art/face-rustle.webp" width="48" height="42" alt="" loading="lazy"><span>Шелест</span></button>
+<button type="button" data-dragon="thunder" aria-pressed="false"><img src="art/face-thunder.webp" width="48" height="42" alt="" loading="lazy"><span>Громик</span></button>
+<button type="button" data-dragon="luna" aria-pressed="false"><img src="art/face-luna.webp" width="48" height="42" alt="" loading="lazy"><span>Луна</span></button></div>
+</section>
+<section class="album" id="album" aria-labelledby="album-title"><div class="wrap">
+  <div class="section-head"><div><p class="kicker"><span aria-hidden="true">✦</span> Кадры из игры</p><h2 id="album-title">Лётный <em>альбом</em></h2></div><p>Между вылетами жизнь продолжается и дома. Листайте снимки от горячих гейзеров до мастерской с нарядами.</p></div>
+  <div class="photos"><figure class="print"><a id="photo-link" href="lagoon.webp" aria-label="Открыть снимок в полном размере"><img id="photo" src="lagoon.webp" alt="Полёт над лагуной между гейзерами" width="1280" height="720" loading="lazy"></a><figcaption><span id="photo-title">Полёт над лагуной</span><span id="photo-count">01 / 03</span></figcaption></figure>
+  <div class="photo-side"><span class="postmark" aria-hidden="true">✧</span><div class="film-nav js-only" aria-label="Выбрать снимок"><button type="button" data-photo="lagoon" aria-pressed="true"><span class="sequence">01</span><span>Полёт над лагуной</span><i aria-hidden="true">↗</i></button>
+<button type="button" data-photo="garden" aria-pressed="false"><span class="sequence">02</span><span>Спасение в саду</span><i aria-hidden="true">↗</i></button>
+<button type="button" data-photo="atelier" aria-pressed="false"><span class="sequence">03</span><span>В ателье у Капли</span><i aria-hidden="true">↗</i></button></div><noscript><a href="garden.webp">Снимок из сада</a> · <a href="atelier.webp">Снимок из ателье</a></noscript></div></div>
+</div></section>
+<section class="home wrap"><div><p class="kicker"><span aria-hidden="true">✦</span> На родном острове</p><h2>Каждый вылет —<br><em>дорога домой.</em></h2></div><p>С каждым спасением в гнезде становится оживлённее. Играйте на Android 8 и новее, расположите кнопки под удобную руку и сохраните прогресс в файл, чтобы перенести его на другой телефон.</p></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="/">Raccoon App Labs</a><a href="privacy/">Политика конфиденциальности</a><a href="mailto:raccoon.app.labs@gmail.com">Поддержка ↗</a></div></footer>
+</body></html>
