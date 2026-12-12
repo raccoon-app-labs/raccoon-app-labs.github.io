@@ -1,0 +1,4 @@
+#jelly-panel { position:relative }
+.reef-shoal { position:absolute; inset:0; width:100%; height:100%; z-index:5; pointer-events:none; border-radius:inherit }
+.reef-wave-word { display:inline-block; white-space:nowrap }
+.reef-wave-letter { display:inline-block; transform-origin:50% 80% }
