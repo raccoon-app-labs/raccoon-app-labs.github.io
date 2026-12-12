@@ -61,3 +61,6 @@
 @media(prefers-reduced-motion:reduce){#jelly-panel *,#jelly-panel *:after{animation:none!important;transition:none!important}}
 :root[data-motion=reduced] #jelly-panel *,:root[data-motion=reduced] #jelly-panel *:after{animation:none!important;transition:none!important}
 #jelly-panel[data-still] .reef-current i,#jelly-panel[data-still] .reef-mascot img{animation-play-state:paused}
+
+.store-footer .jelly-footer-doc, :root[data-app=jelly] .store-footer .default-footer-doc { display:none }
+:root[data-app=jelly] .store-footer .jelly-footer-doc { display:inline-flex }
