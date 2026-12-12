@@ -54,3 +54,22 @@
 
 :root[data-motion=reduced] #neon-panel .hero{min-height:0}
 @media(prefers-reduced-motion:reduce){#neon-panel .hero{min-height:0}}
+
+/* Jelly Breakout uses the same tab selection and marker as the other shops. */
+@media(min-width:601px){.app-tabs:has(#tab-jelly){grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){#tab-jelly{grid-column:1/-1}}
+#tab-jelly img{object-fit:contain}
+.jb-copy>span[lang=ru],html:lang(ru) .jb-copy>span[lang=en]{display:none}
+html:lang(ru) .jb-copy>span[lang=ru]{display:inline}
+#jelly-panel[hidden],:root[data-app=jelly] :is(#hanzi-content,#stories-panel,#neon-panel,.account-routes,#mobile-buybar){display:none!important}
+#jelly-panel{margin:24px 0;padding:clamp(18px,4vw,48px);border-radius:24px;color:var(--theme-text,inherit);background:var(--theme-surface,#fff8ec)}
+.jb-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(20px,4vw,44px);border-radius:22px;background:linear-gradient(110deg,#fff1d9,#ffd6ca);color:#4b2740}
+.jb-hero p{margin:0;color:#87324e;font-weight:800}.jb-hero h1{font:800 clamp(32px,5vw,68px)/1.04 system-ui,sans-serif;letter-spacing:-.045em;margin:8px 0 16px}.jb-lead{max-width:48ch}
+.jb-hero img{width:clamp(90px,22%,260px);height:auto;object-fit:contain}
+#jelly-panel h2{margin:28px 0 14px;font-size:clamp(22px,3vw,34px)}
+.jb-packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0;list-style:none}
+.jb-packs li{padding:clamp(12px,2.4vw,28px);border-radius:18px;background:#ffe4d7;color:#45243b}
+.jb-packs li:nth-child(2){background:#dff4e8}.jb-packs li:nth-child(3){background:#efe4f8}
+.jb-packs strong,.jb-packs b{display:block}.jb-packs strong{font-size:clamp(26px,4vw,52px);line-height:1.05}.jb-packs b{margin-top:12px;font-size:1.15em}
+.jb-links{display:flex;flex-wrap:wrap;gap:8px 24px}.jb-links a{text-decoration:underline;color:inherit}
+@media(max-width:500px){#jelly-panel{padding:12px}.jb-hero{position:relative;display:block}.jb-hero h1{max-width:68%}.jb-hero img{position:absolute;inset:15px 12px auto auto;width:25%}.jb-packs{gap:5px}.jb-packs li{font-size:.77rem;padding:13px 8px}}

@@ -6,6 +6,7 @@ import {installTicketTear} from './ticket.js?v=c8d017e50eea';
 const el = id => document.getElementById(id);
 // Independent shops share navigation, never the Hanzi billing catalog.
 const shops = {stories:{name:'Magical Stories',icon:'/assets/apps/stories-icon.webp',route:'/apps/magical-stories/'},neon:{name:'Neon Cyber Wall Kicker',icon:'/assets/apps/neon-icon.webp',route:'/apps/neon-cyber-wall-kicker/'}};
+if (el('jelly-panel')) shops.jelly={name:'Jelly Breakout',icon:'/apps/jelly-breakout/shop/assets/crab.webp',route:'/apps/jelly-breakout/shop/'};
 const tabs = [...document.querySelectorAll('[data-app-tab]')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');

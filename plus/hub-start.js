@@ -1,7 +1,7 @@
 /* Prepaint the requested view only; language never chooses the billing region. */
 (() => {
   const params=new URLSearchParams(location.search),app=params.get('app');
-  if(['bloom','keys','stories','neon'].includes(app))document.documentElement.dataset.app=app;
+  if(['bloom','keys','stories','neon','jelly'].includes(app))document.documentElement.dataset.app=app;
   document.documentElement.dataset.accountRegion=params.get('region')==='ru'?'ru':'global';
   // Start the visible cover before styles, localization and the shop modules finish.
   // The distinct inside scenes warm up at low priority, so opening the book needs no new download.
