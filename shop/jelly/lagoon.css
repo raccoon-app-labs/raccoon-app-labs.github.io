@@ -4,7 +4,7 @@
 #jelly-panel{--ink:#39263a;--sand:#fff4e3;isolation:isolate;padding:0;overflow:hidden;border-radius:32px;background:var(--sand);color:var(--ink);box-shadow:0 12px 40px #26152f1c}
 .reef-stage{position:relative;overflow:hidden;isolation:isolate;background:#06494f;color:#fff4df;min-height:clamp(380px,39vw,540px);display:flex;align-items:center}
 .reef-ocean{position:absolute;inset:0 0 0 31%;background:url(reef.webp) 50% 62% /cover no-repeat;z-index:-3}
-.reef-stage:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#053f48 0%,#064e57 27%,#074953ed 33%,#06515d55 49%,transparent 65%)}
+.reef-stage:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#053f48 0%,#064e57 28%,#064e57 32%,#064e57f7 36%,#064e57d1 42%,#064e5780 49%,#064e5729 57%,transparent 65%)}
 .reef-intro{padding:clamp(26px,4.2vw,70px);width:50%;box-sizing:border-box}
 .reef-brand{display:flex;align-items:center;gap:10px;font:800 .78rem/1.2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 18px;color:#bbf6de}
 .reef-brand i,.reef-burst{background:radial-gradient(circle at 34% 23%,white 3%,#fff5ce 18%,#f3bed5 48%,#92bace 76%,#ffe8da 95%);border-radius:50%}.reef-brand i{width:17px;height:17px;box-shadow:0 2px 6px #002d40}
@@ -48,7 +48,7 @@
 @media(hover:hover){.reef-pack:hover .reef-still img{transform:scale(1.055) rotate(-1.5deg)}.reef-jump:hover{transform:translateY(-2px)}}
 @media(max-width:680px){
  #jelly-panel{border-radius:22px;padding:0}.reef-stage{min-height:0;display:block;padding-bottom:57vw}.reef-ocean{inset:32% 0 0;background-position:50% 67%}
- .reef-stage:before{background:linear-gradient(#06474f 0%,#06474f 35%,#06474fda 44%,transparent 66%)}
+ .reef-stage:before{background:linear-gradient(#06474f 0%,#06474f 35%,#06474ff5 39%,#06474fcc 45%,#06474f73 52%,#06474f21 60%,transparent 68%)}
  .reef-intro{width:100%;padding:24px 22px 0}.reef-brand{margin-bottom:10px;font-size:.7rem}.reef-stage h1 br{display:none}.reef-stage h1 em:before{content:" " ;white-space:pre}
  #jelly-panel .reef-stage h1{font-size:clamp(30px,8.2vw,56px);line-height:1.04}.reef-lead{max-width:32ch;margin:10px 0 13px;font-size:.94rem}.reef-jump{padding:10px 16px;font-size:.89rem}
  .reef-mascot{top:auto;bottom:15%;left:72%;width:24%;transform:translateX(-50%)}
