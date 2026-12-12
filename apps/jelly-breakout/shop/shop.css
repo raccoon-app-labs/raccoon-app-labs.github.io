@@ -1,0 +1,43 @@
+:root{color-scheme:light;--ink:#45243b;--muted:#664d5d;--rule:#ddcdd1;color:var(--ink);background:#fffaf4;font-family:Manrope,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:inherit;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid #8e325f;outline-offset:4px}
+.wrap{width:min(1120px,calc(100% - 48px));margin-inline:auto}
+.mast,nav,.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px}
+.mast{padding-block:22px;font-size:.95rem}
+.mast a{text-decoration:none}.mast a:hover,footer a:hover,.help a:hover{text-decoration:underline}
+.brand,.game,.price{font-weight:800}
+nav{gap:24px}
+.hero{isolation:isolate;position:relative;display:grid;grid-template-columns:1fr .95fr;align-items:center;overflow:hidden;padding:clamp(28px,5vw,68px);border:1px solid #f1d9cb;border-radius:32px;background:linear-gradient(112deg,#fff1d9 0%,#ffe8d9 48%,#ffcabf 100%)}
+.intro{position:relative;z-index:1}
+.game{margin:0 0 12px;color:#963454;font-size:1.04rem;letter-spacing:.015em}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(3.35rem,6.6vw,5.8rem);letter-spacing:-.069em;line-height:.98;font-weight:800}
+.intro>p:last-child{max-width:37ch;margin-top:22px;line-height:1.55;font-size:clamp(1rem,1.45vw,1.15rem)}
+.pool{position:relative;display:grid;place-items:center;min-height:240px}
+.pool:before{content:"";position:absolute;inset:auto 2% 2%;height:28%;border-radius:50%;border:2px solid #fffb;box-shadow:0 0 0 12px #fff3,0 0 0 14px #fff7,0 0 0 28px #fff2}
+.pool img{position:relative;width:min(86%,340px);height:auto;filter:drop-shadow(0 13px 10px #ab514b30)}
+#packs{padding-block:clamp(32px,5vw,58px) 25px}
+h2{font-size:clamp(1.55rem,2.6vw,2.35rem);letter-spacing:-.045em;line-height:1.15}
+.section-head{margin-bottom:20px}.section-head p,.help p,footer p{color:var(--muted);line-height:1.6}
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.pack{position:relative;isolation:isolate;overflow:hidden;min-height:172px;padding:24px;border-radius:22px;background:#ffe4d7;border:1px solid #e8c7c0}
+.pack.mint{background:#dff4e8;border-color:#bddbca}.pack.lilac{background:#efe4f8;border-color:#d7c6e4}
+.pack h3{font-size:clamp(2rem,4vw,3.8rem);line-height:1;letter-spacing:-.055em}
+.pack h3 span{display:block;font-size:.96rem;letter-spacing:0;margin-top:6px}
+.pack img{z-index:-1;position:absolute;right:-10px;bottom:2px;width:43%;transform:rotate(-15deg)}
+.price{font-size:1.45rem;margin-top:20px}
+.availability{display:flex;align-items:baseline;gap:9px;color:var(--muted);margin:17px 0 2px;font-size:.94rem}
+.availability i{flex:none;align-self:flex-start;margin-top:.48em;width:8px;height:8px;background:#a65b38;border-radius:100%}
+.help,footer{display:grid;gap:30px}
+.help{grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);padding:30px 0 38px}
+.help h2,.legal h2{font-size:1.28rem;letter-spacing:-.025em}
+.help p,.legal p{margin:8px 0;line-height:1.65}
+footer{grid-template-columns:1.15fr 1fr .85fr;border-top:1px solid var(--rule);padding:26px 0 40px;font-size:.9rem}
+footer p{margin-top:5px;overflow-wrap:anywhere}
+.legal{max-width:760px;padding:32px 0 56px}
+.legal h1{font-size:clamp(2.4rem,5vw,4rem);margin-bottom:28px}
+.legal h2{margin-top:24px}
+@media(max-width:700px){.wrap{width:calc(100% - 32px)}.mast{padding-block:16px;font-size:.85rem}nav{gap:12px}.hero{grid-template-columns:1fr .63fr;padding:25px;gap:0}.pool{min-height:140px}.pool img{width:114%;max-width:240px}.section-head{display:block}.section-head p{margin-top:7px}.packs{gap:8px}.pack{padding:16px 12px;min-height:145px}.pack img{width:55%;opacity:.68}.help,footer{gap:18px}}
+@media(max-width:500px){.hero{grid-template-columns:1fr auto;padding:24px 18px}.intro{grid-column:1/-1}.game{font-size:.92rem}.hero h1{font-size:clamp(2.35rem,10vw,3rem)}.intro>p:last-child{margin-top:22px;max-width:none}.pool{position:absolute;right:5%;top:9%;width:30%;min-height:0}.pool img{width:100%}.pool:before{box-shadow:0 0 0 4px #fff5}.pack{padding:14px 9px}.pack h3 span{font-size:.79rem}.price{font-size:1.13rem}.pack img{bottom:0;right:-6px}.help,footer{grid-template-columns:1fr}.mast{gap:8px}nav{gap:10px}}
