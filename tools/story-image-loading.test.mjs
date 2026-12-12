@@ -31,7 +31,7 @@ test('other apps and links directly to offers do not compete with the book cover
 });
 
 test('both shop entry pages discover the image preloads before blocking stylesheets', () => {
-  for (const file of ['../plus/index.html', '../en/apps/hanzi-bloom/plus/index.html']) {
+  for (const file of ['../shop/index.html', '../en/apps/hanzi-bloom/plus/index.html']) {
     const html = readFileSync(new URL(file, import.meta.url), 'utf8');
     const script = html.indexOf('/plus/hub-start.js?');
     assert.ok(script > 0 && script < html.indexOf('rel="stylesheet"'), file);
@@ -41,7 +41,7 @@ test('both shop entry pages discover the image preloads before blocking styleshe
 
 test('every physical book face has a distinct illustration in every Stories entry page', () => {
   for (const file of [
-    '../plus/index.html', '../en/apps/hanzi-bloom/plus/index.html',
+    '../shop/index.html', '../en/apps/hanzi-bloom/plus/index.html',
     '../apps/magical-stories/index.html', '../en/apps/magical-stories/index.html',
     '../apps/magical-stories/shop/index.html'
   ]) {
