@@ -120,7 +120,7 @@ export function installStoreEffects({reducedMotion, finePointer}) {
   }
 
   document.addEventListener('pointermove', event => {
-    if (!useSharedTrail()) return;
+    if (document.documentElement.dataset.app === 'jelly' || !useSharedTrail()) return;
     if (event.pointerType === 'touch' || !event.isPrimary || !finePointer.matches || reducedMotion()) return;
     pendingPointer = {x:event.clientX, y:event.clientY}; wake();
   }, {passive:true});

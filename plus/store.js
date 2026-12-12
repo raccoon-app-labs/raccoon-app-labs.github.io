@@ -1,5 +1,5 @@
 import {apps} from './catalog.js?v=6300d19b110e';
-import {installStoreEffects} from './effects.js?v=ba5301033dd6';
+import {installStoreEffects} from './effects.js?v=a968cf869cd0';
 import {installFaqReveals} from './faq.js?v=73e6bdc65fd5';
 import {installTicketTear} from './ticket.js?v=c8d017e50eea';
 
