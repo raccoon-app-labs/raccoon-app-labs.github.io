@@ -1,0 +1,78 @@
+/* A painted reef joins the glass front of the shop to the game's illustrated lagoon. */
+.pearl-shop {
+  --lagoon: #d3eee3; --shoal: #eaf5e9; --deep: #173c40; --coral: #954660;
+  --paper: #fff6e8; --edge: #cfc4b7; --card: #fffaf2; --letter: #402d3c;
+  --quiet: #654f60; --cta: #74394e; --on-cta: #fff5ea;
+}
+[data-theme=dark] .pearl-shop {
+  --lagoon: #103c47; --shoal: #122c36; --deep: #fff5e2; --coral: #ffc9b9;
+  --paper: #182f37; --edge: #50636a; --card: #243a42; --letter: #fff2e9;
+  --quiet: #cbd4d2; --cta: #ffd2be; --on-cta: #472b39;
+}
+.pearl-shop main.wrap {width:min(1264px,calc(100% - 48px))}
+.pearl-shop .game-page-nav {justify-content:flex-start;gap:1.6rem;flex-wrap:wrap}
+.pearl-hero {
+  isolation:isolate;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr .95fr;
+  border-radius:36px 36px 0 0;background:var(--lagoon);color:var(--deep);
+}
+.reef-painted {position:absolute;inset:0 0 0 29%;z-index:-2;background:center 61% / cover url('/shop/jelly/reef.webp')}
+.pearl-hero::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--shoal) 0%,var(--lagoon) 33%,transparent 71%)}
+[data-theme=dark] .reef-painted {background-image:linear-gradient(#171b3e50,#13253a60),url('/shop/jelly/reef.webp')}
+.pearl-intro {padding:clamp(28px,4.7vw,72px);padding-right:0;z-index:1}
+.reef-sign {display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;font-size:.74rem}
+.reef-sign i,.pearl-orbit i,.tossed-pearl {display:block;border-radius:50%;background:radial-gradient(circle at 32% 21%,white 4%,#fff5ce 19%,#efb6d2 49%,#8fbac9 74%,#fce5cc 94%);box-shadow:inset -1px -2px 3px #88467e33,0 2px 6px #24353a36}
+.reef-sign i {width:17px;height:17px}
+.pearl-hero h1 {margin:.28em 0 .22em;line-height:.92;letter-spacing:-.07em;font-size:clamp(3.3rem,6.35vw,5.75rem);color:var(--deep)}
+.pearl-hero h1 em {display:block;white-space:nowrap;color:var(--coral);font:italic 600 1.03em/.98 Georgia,serif;letter-spacing:-.065em}
+.pearl-lead {max-width:37ch;line-height:1.5;font-size:clamp(1rem,1.42vw,1.18rem);font-weight:550}
+.reef-actions {display:flex;gap:16px 22px;align-items:center;flex-wrap:wrap;margin:24px 0}
+.shell-link,.game-link,.run-ticket {color:inherit;text-decoration:none}
+.shell-link {display:inline-flex;align-items:center;gap:18px;padding:12px 20px;border-radius:30px;background:var(--cta);color:var(--on-cta);font-weight:800;box-shadow:0 3px 0 #572d424d}
+.game-link {font-weight:750;text-decoration:underline;text-underline-offset:.25em}
+.run-ticket {display:inline-flex;align-items:center;gap:12px;line-height:1.3}
+.run-ticket small,.run-ticket strong {display:block}.run-ticket small {font-size:.77rem;margin-bottom:.3em}
+.run-shot {position:relative;display:block;width:94px;aspect-ratio:1.65;overflow:hidden;border-radius:13px;border:2px solid var(--deep);transform:rotate(-3deg)}
+.run-shot img,.shell-portrait img {width:100%;height:100%;object-fit:cover;display:block}
+.run-shot i {position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);border-radius:50%;background:#102e36d9;color:white;font:12px/24px system-ui;width:24px;text-align:center}
+.tide-stage {position:relative;align-self:stretch;display:grid;place-content:center;justify-items:center;padding-top:8%;isolation:isolate}
+.tide-crab {border:none;background:none;width:clamp(150px,19vw,268px);padding:0;cursor:pointer;border-radius:45%;position:relative;-webkit-tap-highlight-color:transparent}
+.tide-crab img {display:block;width:100%;height:auto;transform-origin:50% 85%}
+.crab-caption {font:650 .78rem/1.2 system-ui;margin-top:8px;color:#fff4ea;background:#20323bd9;border-radius:20px;padding:6px 12px}
+.pearl-orbit {position:absolute;left:11%;right:11%;top:52%;height:21%;z-index:-1;border:1px solid #fff9;border-radius:50%;transform:rotate(-11deg)}
+.pearl-orbit i {position:absolute;width:14px;height:14px;left:12%;top:7%}.pearl-orbit i:nth-child(2){left:75%;top:87%;width:18px;height:18px}.pearl-orbit i:last-child{left:95%;top:21%;width:9px;height:9px}
+.tossed-pearl {pointer-events:none;position:absolute;left:50%;top:49%;width:14px;height:14px;z-index:3}
+.pearl-shop #packs {position:relative;background:var(--paper);color:var(--letter);padding:clamp(26px,4vw,55px);border-radius:0 0 36px 36px;scroll-margin:20px}
+.pearl-shop #packs::before {content:"";position:absolute;inset:-9px 0 auto;height:10px;background:radial-gradient(ellipse at 50% 100%,var(--paper) 69%,transparent 73%) 0 0/24px 12px repeat-x}
+.pearl-shop #packages {font:italic 600 clamp(2rem,4vw,3.8rem)/1 Georgia,serif;color:var(--letter);letter-spacing:-.05em}
+.pearl-shop #packs :is(.section-head p,.availability) {color:var(--quiet)}
+.pearl-shop .pack {display:grid;grid-template-columns:1fr auto;align-content:start;align-items:baseline;gap:3px 10px;padding:7px 7px 18px;min-height:0;border:1px solid var(--edge);background:var(--card);color:var(--letter);border-radius:24px}
+.shell-portrait {position:relative;grid-column:1/-1;aspect-ratio:1.78;border-radius:18px 18px 9px 9px;overflow:hidden}
+.pearl-shop .shell-portrait img {position:static;width:100%;opacity:1;transform:none}
+.shell-name {grid-column:1/-1;margin:10px 10px 4px;font:italic 600 1.2rem/1.2 Georgia,serif;color:var(--quiet)}
+.pearl-shop .pack h3 {margin-left:10px;font-size:clamp(1.7rem,3.2vw,3rem);color:var(--letter)}
+.pearl-shop .pack h3 span {display:inline;font-size:.78rem;font-weight:600}
+.pearl-shop .pack .price {align-self:center;margin:0 10px 0 0;font-size:1.15rem;white-space:nowrap;color:var(--letter)}
+.pearl-shop .help {margin:24px 0 0;padding-inline:clamp(8px,2vw,32px)}
+.pearl-shop :is(.tide-crab,.shell-link,.run-ticket,.game-link):focus-visible {outline:3px solid var(--deep);outline-offset:4px}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-motion=reduced]) .tide-crab img {animation:crab-bob 4.5s ease-in-out infinite}
+  html:not([data-motion=reduced]) .shell-portrait img,html:not([data-motion=reduced]) .run-shot {transition:transform .35s ease}
+  html:not([data-motion=reduced]) .pack:hover .shell-portrait img {transform:scale(1.055) rotate(-1deg)}
+  html:not([data-motion=reduced]) .run-ticket:hover .run-shot {transform:rotate(0) scale(1.06)}
+  html:not([data-motion=reduced]) {scroll-behavior:smooth}
+}
+@keyframes crab-bob {50%{transform:translateY(-7px) rotate(3deg)}}
+@media(max-width:720px){
+  .pearl-shop main.wrap {width:calc(100% - 24px)}
+  .pearl-hero {display:flex;flex-direction:column;border-radius:24px 24px 0 0}
+  .reef-painted {inset:27% 0 0;background-position:50% 62%}
+  .pearl-hero::before {background:linear-gradient(var(--shoal),var(--lagoon) 42%,transparent 78%)}
+  .pearl-intro {padding:25px 22px 0}.pearl-hero h1 {font-size:clamp(3rem,10vw,4.7rem)}
+  .pearl-lead {max-width:38ch}.reef-actions {margin:15px 0}.run-shot {width:73px}
+  .tide-stage {min-height:180px;padding:0 0 14px;align-content:end}.tide-crab {width:137px}
+  .pearl-orbit {left:20%;right:20%}.pearl-shop #packs {padding:24px 14px;border-radius:0 0 24px 24px}
+  .pearl-shop .packs {grid-template-columns:1fr}.pearl-shop .pack {grid-template-columns:32% 1fr auto;align-items:center;padding:6px 8px 6px 6px;gap:0 8px}
+  .shell-portrait {grid-column:1;grid-row:1/3;aspect-ratio:1.45;border-radius:16px}.shell-name {grid-column:2/4;margin:0;align-self:end}
+  .pearl-shop .pack h3 {margin:0;align-self:start}.pearl-shop .pack h3 span {display:block}
+  .pearl-shop .pack .price {grid-column:3;grid-row:2;margin:0;font-size:.96rem}
+}
