@@ -10,6 +10,15 @@
   const calm = () => reduced.matches || document.documentElement.dataset.motion === 'reduced';
   let selected;
 
+  const catalog = panel.querySelector('#reef-packs');
+  panel.querySelector('.reef-jump').addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== '#reef-packs') history.pushState(history.state, '', '#reef-packs');
+    catalog.focus({preventScroll:true});
+    catalog.scrollIntoView({block:'start', behavior:calm() ? 'instant' : 'smooth'});
+  });
+
   function stopEffects() {
     for (const effect of active) effect.cancel();
   }
