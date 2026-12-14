@@ -15,10 +15,15 @@ export function catalogTitle(raw) {
 }
 
 export function validateOffer(value) {
+  const quarterly = value?.billingPeriod === 'P3M';
   if (!value || value.currency !== 'RUB' || !Number.isSafeInteger(value.amount) || value.amount <= 0 ||
-      !Number.isSafeInteger(value.bookAmount) || value.bookAmount <= 0 ||
+      !Number.isSafeInteger(value.bookAmount) || (!quarterly && value.bookAmount <= 0) ||
       typeof value.termsVersion !== 'string' || !value.termsVersion || typeof value.autoRenew !== 'boolean' ||
       !Array.isArray(value.bookStoryIds) || value.bookStoryIds.some(id => !Number.isSafeInteger(id) || id <= 0)) {
+    throw new ShopError('offer_unavailable');
+  }
+  if (quarterly && (value.autoRenew || value.bookAmount !== 0 || value.bookStoryIds.length ||
+      value.amount < 50000 || value.amount > 5300000 || value.pricingVersion !== 'first_purchase_v1')) {
     throw new ShopError('offer_unavailable');
   }
   if (value.autoRenew && (!Number.isSafeInteger(value.renewalAmount) || value.renewalAmount <= 0 ||
@@ -64,12 +69,14 @@ export function purchaseRequest(product, story, offer, accepted, provider = 'rob
   validateOffer(offer);
   if (provider !== 'robokassa' || offer.paymentProvider !== provider || !offer.available) throw new ShopError('sales_unavailable');
   if (!accepted) throw new ShopError('consent_required');
+  const pricing = offer.pricingVersion === 'first_purchase_v1' ? {pricingVersion:offer.pricingVersion} : {};
   if (product === 'book') {
     if (!story || !offer.bookStoryIds.includes(story.id)) throw new ShopError('story_not_for_sale');
-    return {path:`/api/books/${story.id}/create`, body:{termsVersion:offer.termsVersion, amount:offer.bookAmount, termsAccepted:true}};
+    return {path:`/api/books/${story.id}/create`, body:{termsVersion:offer.termsVersion, amount:offer.bookAmount, termsAccepted:true, ...pricing}};
   }
   if (product !== 'premium') throw new ShopError('invalid_product');
   return {path:'/api/subscription/create', body:{termsVersion:offer.termsVersion, amount:offer.amount,
+    ...pricing, ...(offer.billingPeriod === 'P3M' ? {billingPeriod:'P3M'} : {}),
     autoRenewConsent:offer.autoRenew && accepted, ...(offer.autoRenew ? {
       autoRenewConsentVersion:offer.autoRenewConsentVersion, renewalAmount:offer.renewalAmount
     } : {})}};

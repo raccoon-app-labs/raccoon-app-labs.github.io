@@ -106,3 +106,22 @@ test('a transient catalog connection failure is retried once without retrying mu
   const failing=createApi({fetcher:async()=>{reads++;throw new Error('connection reset');},getSession:()=>null,setSession:()=>{},deviceId:'web'});
   await assert.rejects(failing('/v1/catalog/ru'),error=>error.code==='network_error');assert.equal(reads,2);
 });
+
+test('quarterly international pass explicitly accepts three months and the server discount, never a book', () => {
+  const abroad = {...offer, amount:55920, bookAmount:0, bookStoryIds:[], billingPeriod:'P3M',
+    displayCurrency:'EUR', displayAmount:553, pricingVersion:'first_purchase_v1'};
+  assert.deepEqual(purchaseRequest('premium', null, abroad, true).body, {
+    termsVersion:'2', amount:55920, pricingVersion:'first_purchase_v1', billingPeriod:'P3M', autoRenewConsent:false
+  });
+  assert.throws(() => purchaseRequest('book', {id:4}, abroad, true), /story_not_for_sale/);
+  for (const change of [{amount:49999}, {amount:5300001}, {bookStoryIds:[4]}, {autoRenew:true}, {pricingVersion:''}]) {
+    assert.throws(() => validateOffer({...abroad,...change}), /offer_unavailable/);
+  }
+  assert.equal(purchaseRequest('premium', null, {...abroad, amount:69900}, true).body.amount, 69900);
+});
+
+test('domestic first purchase quotes keep kopecks, pricing version and one month', () => {
+  const domestic = {...offer, pricingVersion:'first_purchase_v1', billingPeriod:'P1M', amount:15920, bookAmount:3120};
+  assert.equal(purchaseRequest('premium', null, domestic, true).body.pricingVersion, 'first_purchase_v1');
+  assert.equal(purchaseRequest('book', {id:4}, domestic, true).body.amount, 3120);
+});
