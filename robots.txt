@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://neonwallkicker.ru/sitemap.xml
+Sitemap: https://raccoonapplabs.com/sitemap.xml

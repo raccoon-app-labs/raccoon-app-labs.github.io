@@ -4,11 +4,11 @@
   let interacted = false;
   addEventListener('pointerdown', () => { interacted = true; }, {once:true,capture:true});
   addEventListener('keydown', () => { interacted = true; }, {once:true,capture:true});
-  fetch('https://neonwallkicker.ru/site-migration-ready.json', {
+  fetch('https://raccoonapplabs.com/site-migration-ready.json', {
     credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(3000)
   }).then(response => response.ok ? response.json() : null).then(state => {
-    if (!state?.ready || state.origin !== 'https://neonwallkicker.ru' || interacted) return;
-    const target = new URL(location.href); target.protocol = 'https:'; target.host = 'neonwallkicker.ru';
+    if (!state?.ready || state.origin !== 'https://raccoonapplabs.com' || interacted) return;
+    const target = new URL(location.href); target.protocol = 'https:'; target.host = 'raccoonapplabs.com';
     location.replace(target.href);
   }).catch(() => {});
 })();

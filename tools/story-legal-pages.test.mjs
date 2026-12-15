@@ -14,7 +14,7 @@ test('Robokassa documents are discoverable from the existing app page in both la
     for (const suffix of ['', '-ru']) {
       const source = read(`${document}${suffix}.html`);
       assert.ok(source.includes(`${document}.html`) && source.includes(`${document}-ru.html`));
-      assert.ok(source.includes('https://neonwallkicker.ru/apps/magical-stories/'));
+      assert.ok(source.includes('https://raccoonapplabs.com/apps/magical-stories/'));
       assert.ok(!source.includes('enotessa.github.io'));
     }
   }
@@ -29,6 +29,6 @@ test('Local legal links and styles resolve in the actual published directory', (
 });
 test('Management documents reach the authenticated web cancellation flow', () => {
   for (const name of ['premium-manage.html', 'premium-manage-ru.html']) {
-    assert.ok(read(name).includes('https://neonwallkicker.ru/apps/magical-stories/checkout/?manage=1'));
+    assert.ok(read(name).includes('https://raccoonapplabs.com/apps/magical-stories/checkout/?manage=1'));
   }
 });

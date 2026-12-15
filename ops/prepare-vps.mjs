@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const oldOrigin='https://raccoon-app-labs.github.io',newOrigin='https://neonwallkicker.ru';
+const oldOrigin='https://raccoon-app-labs.github.io',newOrigin='https://raccoonapplabs.com';
 const digest=value=>crypto.createHash('sha256').update(value).digest('hex').slice(0,12);
 const bytes=file=>Buffer.from(fs.readFileSync(file,'utf8').replaceAll('\r\n','\n'));
 function* files(dir=root){for(const item of fs.readdirSync(dir,{withFileTypes:true})){if(item.name==='.git')continue;const p=path.join(dir,item.name);if(item.isDirectory())yield* files(p);else yield p;}}
@@ -15,8 +15,8 @@ for(const file of files()){
   let text=fs.readFileSync(file,'utf8').replaceAll('\r\n','\n'),original=text;
   // Keep the explicitly named legacy host in compatibility code.
   if(relative!=='assets/vps-redirect.js'&&relative!=='apps/neon-cyber-wall-kicker/shop/checkout.js')text=text.replaceAll(oldOrigin,newOrigin);
-  if(relative==='assets/commerce/story-checkout-core.mjs')text=text.replace("fetcher(API_BASE + path", "fetcher((globalThis.location?.origin === 'https://neonwallkicker.ru' ? '/services/stories' : API_BASE) + path");
-  if(relative==='apps/hanzi-bloom/plus/checkout/ru-checkout.js')text=text.replace('fetch(api + route',"fetch((location.origin === 'https://neonwallkicker.ru' ? '/services/hanzi-ru' : api) + route");
+  if(relative==='assets/commerce/story-checkout-core.mjs')text=text.replace("fetcher(API_BASE + path", "fetcher((globalThis.location?.origin === 'https://raccoonapplabs.com' ? '/services/stories' : API_BASE) + path");
+  if(relative==='apps/hanzi-bloom/plus/checkout/ru-checkout.js')text=text.replace('fetch(api + route',"fetch((location.origin === 'https://raccoonapplabs.com' ? '/services/hanzi-ru' : api) + route");
   if(relative.endsWith('.html')&&!text.includes('/assets/vps-redirect.js?'))text=text.replace('</head>','<script src="/assets/vps-redirect.js?v='+digest(bytes(path.join(root,'assets/vps-redirect.js')))+'"></script></head>');
   if(text!==original){fs.writeFileSync(file,text);changed++;}
 }
