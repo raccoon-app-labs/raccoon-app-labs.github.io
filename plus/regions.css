@@ -75,3 +75,7 @@
 :root[data-motion=reduced] .currency-picker a{transition:none}:root[data-motion=reduced] .currency-picker a:hover{transform:none}
 @media(prefers-reduced-motion:reduce){.currency-picker a>span:first-child{transition:none;transform:none!important}}
 :root[data-motion=reduced] .currency-picker a>span:first-child{transition:none;transform:none!important}
+
+.ru-price-card .ru-first-price[hidden]{display:none!important}
+.ru-price-card .ru-first-price{display:block;margin-top:10px;padding:10px 13px;border-radius:14px;background:var(--soft);color:var(--ink);font-size:14px;line-height:1.4}
+.ru-first-price bdi{display:inline-block;font-size:22px;font-weight:750;letter-spacing:-.03em;white-space:nowrap}

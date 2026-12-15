@@ -23,6 +23,7 @@
   const api='https://api1.hanzibloom.ru';
   let selectedPlan=new URLSearchParams(location.search).get('plan')==='rub_year'?'rub_year':'rub_month';
   let state = {}, catalog = null, challenge = null, busy = false, resendAt = 0;
+  let preview = null, quoteReady = false;
   let returnContract = new URLSearchParams(location.search).get('invoiceId');
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   class Failure extends Error { constructor(status) { super('Request failed'); this.status = status; } }
@@ -38,9 +39,9 @@
   function controls() {
     for (const button of document.querySelectorAll('button:not([data-language-control])')) button.disabled = busy;
     el('send-code').disabled = busy || !catalog;
-    el('pay').disabled = busy || !catalog?.checkoutEnabled || !el('terms').checked || !!state.requestId;
+    el('pay').disabled = busy || !quoteReady || !state.token || !catalog?.checkoutEnabled || !el('terms').checked || !!state.requestId;
     el('retry-order').disabled=busy || !catalog?.checkoutEnabled || !el('terms').checked;
-    for(const radio of document.querySelectorAll('[name=plan]'))radio.disabled=busy || !!state.requestId;
+    for(const radio of document.querySelectorAll('[name=plan]'))radio.disabled=busy || !!state.requestId || catalog?.plans.find(p => p.id === radio.value)?.purchasable === false;
     el('resend').disabled = busy || Date.now() < resendAt;
   }
   function view(stage) {
@@ -68,7 +69,7 @@
     catch (error) {
       if (error.status === 401 && state.token) {
         state = {}; try { sessionStorage.removeItem(STORAGE); } catch {}
-        view('email');paintPlan(); message('Your session expired. Sign in again with an email code.', true);
+        catalog = preview; quoteReady = false; el('terms').checked = false; view('email');paintPlan(); message('Your session expired. Sign in again with an email code.', true);
       } else message(({401:'That code is incorrect or expired. Use the code from your latest email.',
         409:'Prices or terms changed. Review them and confirm again.',
         429:'Too many attempts. Please wait a little before trying again.',
@@ -99,7 +100,11 @@
   }
   function orderView(order) {
     if (order.environment !== 'production') throw new Failure(503);
-    state.order = order; save();el('order-id').textContent=order.invoiceId?'№ '+order.invoiceId:'';
+    state.order = order;
+    save();
+    document.querySelector('.ru-plans').hidden = true;
+    const amount = order.amountMinor ?? state.quotedAmountMinor;
+    el('order-id').textContent = [order.invoiceId ? '№ ' + order.invoiceId : '', Number.isSafeInteger(amount) ? rubles(amount) : ''].filter(Boolean).join(' · ');
     el('purchase-panel').hidden = true; el('order-panel').hidden = false;
     el('continue-payment').hidden = true; el('new-order').hidden = true;el('retry-order').hidden=order.status!=='creating';
     el('order-message').textContent = ({creating:'Checking your order. Do not pay again. Contact support if the wait continues.',
@@ -120,6 +125,7 @@
     } else if (returnContract && /^[1-9]\d{0,14}$/.test(returnContract)) {
       orderView(await call('/v1/web/robokassa/status', {invoiceId:returnContract}));
     }
+    if (!state.order && !state.requestId) await loadPrices();
     const plus = await call('/v1/plus');
     if (plus.environment !== 'production') throw new Failure(503);
     const active = plus.active === true && plus.reviewRequired === false
@@ -133,7 +139,7 @@
       : plus.reviewRequired ? 'Contact raccoon.app.labs@gmail.com with your order number.'
       : 'Paid access appears after the payment is confirmed. Your learning progress stays with you.';
     expiryDescription();
-    if (plus.reviewRequired) { el('purchase-panel').hidden = true; el('continue-payment').hidden = true; el('new-order').hidden = true;el('retry-order').hidden=order.status!=='creating'; }
+    if (plus.reviewRequired) { el('purchase-panel').hidden = true; el('continue-payment').hidden = true; el('new-order').hidden = true; el('retry-order').hidden = true; }
     else if (!state.order && !state.requestId) el('purchase-panel').hidden = false;
     message('Account access checked.');
   }
@@ -151,22 +157,73 @@
   el('change-email').addEventListener('click', () => { challenge = null; view('email'); el('email').focus(); message(''); });
   el('terms').addEventListener('change', controls);
   el('check-plus').addEventListener('click', () => run(refresh));
-  function paintPlan(){
-    const plan=state.requestPlan || selectedPlan;
-    for(const radio of document.querySelectorAll('[name=plan]'))radio.checked=radio.value===plan;
-    for(const item of catalog?.plans || [])document.querySelector('[data-plan-price="'+item.id+'"]').textContent=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'RUB',minimumFractionDigits:Number.isInteger(item.amountMinor/100)?0:2,maximumFractionDigits:2}).format(item.amountMinor/100);
-    el('pay-amount').textContent=document.querySelector('[data-plan-price="'+plan+'"]').textContent;
+  async function loadPrices() {
+    quoteReady = false;
+    const fresh = await call('/v1/web/robokassa/catalog');
+    if (!validCatalog(fresh)) throw new Failure(503);
+    if (JSON.stringify(fresh) !== JSON.stringify(catalog)) el('terms').checked = false;
+    catalog = fresh;
+    quoteReady = true;
+    paintPlan();
+  }
+  function rubles(minor) {
+    return new Intl.NumberFormat(document.documentElement.lang || 'ru', {
+      style:'currency', currency:'RUB', currencyDisplay:'narrowSymbol',
+      minimumFractionDigits:minor % 100 ? 2 : 0, maximumFractionDigits:2
+    }).format(minor / 100);
+  }
+  function paintPlan() {
+    document.querySelector('.ru-plans').hidden = !!state.order || !!state.requestId;
+    if (!catalog) return;
+    const available = catalog.plans.find(p => p.purchasable !== false);
+    if (!state.requestPlan && available && !catalog.plans.some(p => p.id === selectedPlan && p.purchasable !== false)) {
+      selectedPlan = available.id;
+    }
+    const plan = state.requestPlan || selectedPlan;
+    for (const radio of document.querySelectorAll('[name=plan]')) radio.checked = radio.value === plan;
+    for (const item of catalog.plans) {
+      const price = document.querySelector('[data-plan-price="'+item.id+'"]');
+      if (!price) continue;
+      const base = item.regularAmountMinor ?? item.baseAmountMinor ?? item.amountMinor;
+      // Before sign-in show a conditional offer. Only the server quotes a signed-in account.
+      const previewDiscount = !state.token && catalog.firstPurchaseDiscountPercent === 20;
+      const amount = previewDiscount ? Math.round(base * 80 / 100) : item.amountMinor;
+      const show = amount < base && (previewDiscount || item.discountKind === 'first_purchase' && item.discountPercent === 20);
+      const regular = price.parentElement.querySelector('[data-regular]');
+      const label = price.parentElement.querySelector('[data-first-label]');
+      if (regular) { regular.hidden = !show; regular.textContent = rubles(base); }
+      if (label) label.hidden = !show;
+      price.textContent = rubles(amount);
+      if (item.id === plan) el('pay-amount').textContent = rubles(item.amountMinor);
+    }
   }
   function validCatalog(config){return config.environment==='production' && config.homeRegion==='ru' && config.autoRenew===false && config.termsVersion==='2026-10-26-web-1' && APPS.every(app=>config.sharedApps?.includes(app)) && ['rub_month','rub_year'].every((id,i)=>config.plans?.some(p=>p.id===id && p.currency==='RUB' && p.months===(i?12:1) && Number.isSafeInteger(p.amountMinor) && p.amountMinor>0));}
   async function purchase(){
-    if(!catalog?.checkoutEnabled || !el('terms').checked)return;
+    if(!state.token || !catalog?.checkoutEnabled || !el('terms').checked || (!state.requestId && !quoteReady))return;
     const fresh=await call('/v1/web/robokassa/catalog');if(!validCatalog(fresh))throw new Failure(503);
     if(!fresh.checkoutEnabled)throw new Failure(503);
-    if(JSON.stringify(fresh)!==JSON.stringify(catalog)){catalog=fresh;paintPlan();el('terms').checked=false;throw new Failure(409);}
+    if(!state.requestId && JSON.stringify(fresh)!==JSON.stringify(catalog)){catalog=fresh;paintPlan();el('terms').checked=false;throw new Failure(409);}
     if(state.requestTerms && state.requestTerms!==fresh.termsVersion)throw new Failure(409);
+    if (!state.requestId) {
+      const item = fresh.plans.find(p => p.id === selectedPlan);
+      if (!item || item.purchasable === false) throw new Failure(409);
+      state.quotedAmountMinor = item.amountMinor;
+    }
     state.requestId ||= crypto.randomUUID();state.requestPlan ||= selectedPlan;state.requestTerms ||= fresh.termsVersion;
     save();orderView({environment:'production',status:'creating'});
-    const order=await call('/v1/web/robokassa/orders',{planId:state.requestPlan,idempotencyKey:state.requestId,applicationId:sourceApp,acceptedTerms:true,termsVersion:state.requestTerms});
+    let order;
+    try {
+      order = await call('/v1/web/robokassa/orders', {
+        planId:state.requestPlan, idempotencyKey:state.requestId, applicationId:sourceApp,
+        acceptedTerms:true, termsVersion:state.requestTerms, quotedAmountMinor:state.quotedAmountMinor
+      });
+    } catch (error) {
+      if (error.status === 409) {
+        orderView({environment:'production', status:'failed'});
+        el('terms').checked = false;
+      }
+      throw error;
+    }
     orderView(order);if(order.status==='pending' && !el('continue-payment').hidden)location.assign(el('continue-payment').href);
   }
   for(const radio of document.querySelectorAll('[name=plan]'))radio.addEventListener('change',()=>{selectedPlan=radio.value;el('terms').checked=false;paintPlan();controls();});
@@ -174,14 +231,14 @@
   el('pay').addEventListener('click',()=>run(purchase));el('retry-order').addEventListener('click',()=>run(purchase));
   el('new-order').addEventListener('click', () => {
     if (!['paid', 'failed'].includes(state.order?.status)) return;
-    delete state.requestId;delete state.requestPlan;delete state.requestTerms;delete state.order;
+    delete state.requestId;delete state.requestPlan;delete state.requestTerms;delete state.quotedAmountMinor;delete state.order;
     try { save(); } catch { message('Could not save your session.', true); return; }
     clearReturnParameters(); returnContract = null; el('terms').checked = false;
-    el('order-panel').hidden = true; el('purchase-panel').hidden = false;paintPlan(); controls();
+    el('order-panel').hidden = true; el('purchase-panel').hidden = false; run(loadPrices);
   });
   el('logout').addEventListener('click', () => run(async () => {
     const token = state.token; state = {}; sessionStorage.removeItem(STORAGE); el('terms').checked = false;
-    view('email');paintPlan(); clearReturnParameters(); returnContract = null;
+    catalog = preview; quoteReady = false; el('terms').checked = false; view('email');paintPlan(); clearReturnParameters(); returnContract = null;
     try { await call('/v1/auth/logout', {}, token); message('You are signed out.'); }
     catch { message('Signed out on this device. The server has not yet confirmed the session ended.', true); }
   }));
@@ -194,7 +251,7 @@
       const health = await call('/health/ready');
       if (health.homeRegion !== 'ru' || health.environment !== 'production') throw new Failure(503);
       const config=await call('/v1/web/robokassa/catalog');if(!validCatalog(config))throw new Failure(503);
-      catalog=config;paintPlan();
+      preview = catalog = config; paintPlan();
       el('availability').textContent=catalog.checkoutEnabled?'Russian account':'Purchases are not open yet. You can check existing Plus access below.';
     }catch{catalog=null;el('availability').textContent='Payments are temporarily unavailable. Please try again later.';view('email');return;}
     try { const saved = JSON.parse(sessionStorage.getItem(STORAGE) || '{}');
