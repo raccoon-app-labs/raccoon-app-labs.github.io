@@ -6,8 +6,8 @@
   const sourceApp=new URLSearchParams(location.search).get('app')==='keys'?APPS[1]:APPS[0];
   document.documentElement.dataset.app=sourceApp===APPS[1]?'keys':'bloom';
   const app=sourceApp===APPS[1]?'keys':'bloom';
-  if(el('checkout-store-link'))el('checkout-store-link').href='/plus/?app='+app+'&region=ru';
-  if(el('checkout-included-link'))el('checkout-included-link').href='/plus/?app='+app+'&region=ru#plus';
+  if(el('checkout-store-link'))el('checkout-store-link').href='/plus/?app='+app+'&region=global';
+  if(el('checkout-included-link'))el('checkout-included-link').href='/plus/?app='+app+'&region=global#plus';
   if(app==='keys') {
     if(el('checkout-app-icon'))el('checkout-app-icon').src='/plus/assets/keys-icon-128.webp';
     const accent=document.createElement('em');accent.textContent='Big discoveries.';
@@ -25,11 +25,17 @@
       api=url.origin+'/international';
   }catch{/* Missing or incorrect gateway stays closed; never fall back to the RU root. */}
   const termsVersion=document.querySelector('meta[name="hanzi-terms-version"]').content;
+  const pricingVersion = '2026-12-15-robokassa-intl-1';
+  const expectedPlans = [
+    { id: 'rub_intl_two_months', currency: 'RUB', months: 2, amountMinor: 70000 },
+    { id: 'rub_intl_year', currency: 'RUB', months: 12, amountMinor: 319900 },
+  ];
   const invoicePattern=/^[1-9]\d{0,9}$/;
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const uncertain='We could not confirm the result. Check your Plus again later; do not pay twice.';
   let state={},catalog=null,challenge=null,busy=false,ready=false,resendAt=0,revision=0,recoverWhenIdle=false;
-  let selectedPlan=new URLSearchParams(location.search).get('plan')==='rub_year'?'rub_year':'rub_month';
+  const requestedPlan = new URLSearchParams(location.search).get('plan');
+  let selectedPlan = ['rub_intl_year', 'rub_year'].includes(requestedPlan) ? 'rub_intl_year' : 'rub_intl_two_months';
   let returnInvoice=new URLSearchParams(location.search).get('invoiceId');
   class Failure extends Error{constructor(status){super('Request failed');this.status=status;}}
   function save(){try{sessionStorage.setItem(STORAGE,JSON.stringify(state));}catch{throw new Failure(507);}}
@@ -96,18 +102,26 @@
     if(route!=='/health/ready'&&(token||data!==undefined))await checkService();
     return request(route,data,token);
   }
-  function validCatalog(config){return config.environment==='production'&&config.homeRegion==='ru'
-    &&typeof config.checkoutEnabled==='boolean'&&config.autoRenew===false&&config.termsVersion===termsVersion
-    &&APPS.every(id=>config.sharedApps?.includes(id))&&['rub_month','rub_year'].every((id,i)=>
-      config.plans?.some(plan=>plan.id===id&&plan.currency==='RUB'&&plan.months===(i?12:1)
-        &&Number.isSafeInteger(plan.amountMinor)&&plan.amountMinor>0));}
+  function validCatalog(config) {
+    return config.environment === 'production' && config.homeRegion === 'ru'
+      && typeof config.checkoutEnabled === 'boolean' && config.autoRenew === false
+      && config.termsVersion === termsVersion && config.pricingVersion === pricingVersion
+      && Array.isArray(config.sharedApps) && APPS.every(id => config.sharedApps.includes(id))
+      && Array.isArray(config.plans) && config.plans.length === expectedPlans.length
+      && expectedPlans.every(expected => config.plans.some(value => sameQuote(expected, value)));
+  }
   function plan(config,id){return config?.plans?.find(value=>value.id===id);}
   function sameQuote(left,right){return left&&right&&left.id===right.id&&left.currency===right.currency
     &&left.amountMinor===right.amountMinor&&left.months===right.months;}
   function amountText(amount){return new Intl.NumberFormat(document.documentElement.lang||'en',{style:'currency',currency:'RUB',currencyDisplay:'narrowSymbol',
     minimumFractionDigits:amount%100?2:0,maximumFractionDigits:2}).format(amount/100);}
-  function acceptedOrder(order){return !state.requestId||(order.amountMinor===state.requestAmountMinor
-    &&order.planId===state.requestPlan&&state.requestTerms===termsVersion);}
+  function acceptedOrder(order) {
+    const expected = expectedPlans.find(value => value.id === order.planId);
+    if (!expected || order.currency !== expected.currency || order.amountMinor !== expected.amountMinor) return false;
+    return !state.requestId || (order.amountMinor === state.requestAmountMinor
+      && order.planId === state.requestPlan && state.requestTerms === termsVersion
+      && state.requestPricingVersion === pricingVersion);
+  }
   function paintPlan(){
     const id=state.requestPlan||state.order?.planId||selectedPlan;
     for(const radio of document.querySelectorAll('[name=plan]'))radio.checked=radio.value===id;
@@ -118,8 +132,14 @@
   async function availability(requirePurchase=false){
     const health=await checkService();
     try{
-      const fresh=await call('/v1/web/robokassa/catalog');if(!validCatalog(fresh))throw new Failure(503);
-      catalog={...fresh,checkoutEnabled:fresh.checkoutEnabled&&health.checkoutEnabled===true};paintPlan();
+      const fresh = await call('/v1/web/robokassa/catalog');
+      if (!validCatalog(fresh)) {
+        el('terms').checked = false;
+        throw new Failure(409);
+      }
+      catalog = { ...fresh, checkoutEnabled: fresh.checkoutEnabled && health.checkoutEnabled === true
+        && health.recoveryReady === true && fresh.recoveryReady === true };
+      paintPlan();
       el('availability').textContent=catalog.checkoutEnabled?'RUB purchase account · Robokassa'
         :'Purchases are not open yet. You can check existing Plus access below.';
       if(requirePurchase&&!catalog.checkoutEnabled)throw new Failure(503);return catalog;
@@ -138,7 +158,10 @@
   }
   function orderView(order){
     if(order.environment!=='production'||!['creating','pending','paid','failed','cancelled','closed'].includes(order.status))throw new Failure(503);
-    state.order=order;save();el('order-id').textContent=order.invoiceId?'№ '+order.invoiceId
+    state.order = { ...order };
+    delete state.order.checkoutUrl;
+    save();
+    el('order-id').textContent=order.invoiceId?'№ '+order.invoiceId
       +(order.currency==='RUB'&&Number.isSafeInteger(order.amountMinor)?' · '+amountText(order.amountMinor):''):'';
     el('purchase-panel').hidden=true;el('order-panel').hidden=false;el('continue-payment').hidden=true;
     el('continue-payment').removeAttribute('href');el('retry-order').hidden=order.status!=='creating';
@@ -197,7 +220,7 @@
     const at=revision,id=selectedPlan,accepted=plan(catalog,id),acceptedTerms=catalog.termsVersion;
     const fresh=await availability(true);if(at!==revision||document.hidden)return;
     const quote=plan(fresh,id);
-    if(!sameQuote(accepted,quote)||acceptedTerms!==fresh.termsVersion){el('terms').checked=false;throw new Failure(409);}
+    if(!sameQuote(accepted,quote)||acceptedTerms!==fresh.termsVersion||fresh.pricingVersion!==pricingVersion){el('terms').checked=false;throw new Failure(409);}
     state.requestId=crypto.randomUUID();state.requestPlan=id;state.requestTerms=fresh.termsVersion;
     state.requestPricingVersion=fresh.pricingVersion;state.requestAmountMinor=quote.amountMinor;
     save();orderView({environment:'production',status:'creating'});

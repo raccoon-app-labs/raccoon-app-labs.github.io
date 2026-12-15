@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#123e34">
   <meta name="referrer" content="no-referrer">
   <meta name="hanzi-robokassa-api" content="https://api1.hanzibloom.ru/international">
-  <meta name="hanzi-terms-version" content="2026-10-26-web-1">
+  <meta name="hanzi-terms-version" content="2026-12-15-web-intl-1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api1.hanzibloom.ru; base-uri 'none'; form-action 'self'; object-src 'none'">
   <meta name="description" content="Hanzi Plus for Bloom and Keys. RUB purchases through Robokassa; card availability depends on your bank and the payment service.">
   <link rel="icon" href="/plus/assets/bloom-icon-128.webp">
@@ -15,10 +15,10 @@
 
   <link rel="stylesheet" href="style.css?v=e369cd24f8b0">
   <link rel="stylesheet" href="checkout-polish.css?v=a45917cca47b">
-  <script src="international-robokassa.js?v=6947d57ce1d6" defer></script><link rel="stylesheet" href="international-robokassa.css?v=8b63b36bc920">
+  <script src="international-robokassa.js?v=0408fd4ea329450f" defer></script><link rel="stylesheet" href="international-robokassa.css?v=8b63b36bc920e120">
   <link rel="stylesheet" href="/plus/locale.css?v=f091d1f79ed2">
   <script src="/assets/locales/optimized/locale-data.base.js?v=9fac9f402dd3" integrity="sha256-n6yfQC3TGyCFXGjEKlbebuGVIyUVHU3etFdXpntDFqY=" data-locale-source="/plus/locale-data.js"></script>
-  <script src="international-robokassa-locales.js?v=263042610579"></script>
+  <script src="international-robokassa-locales.js?v=222c19bc8214d832"></script>
   <script src="/assets/locales/load.js?v=af59224c2b07" defer></script>
 <script src="/plus/locale.js?v=64cf24f7395b" defer integrity="sha256-ZM8k9zlbqIK8ToN/BCqzL4UDTAJ+XiWNWGP1sAlsmn8="></script>
   <title>Hanzi Plus · Robokassa · Bloom &amp; Keys</title>
@@ -42,14 +42,19 @@
     </section>
     <section class="checkout" aria-labelledby="step-title">
       <p class="eyebrow">Robokassa · <span>RUB purchase account · Robokassa</span></p>
-      <fieldset class="ru-plans"><legend>Hanzi Plus</legend><label class="ru-plan"><input type="radio" name="plan" value="rub_month" checked><span>One month</span><strong data-plan-price="rub_month" data-no-l10n>299 ₽</strong></label><label class="ru-plan"><input type="radio" name="plan" value="rub_year"><span>One year</span><strong data-plan-price="rub_year" data-no-l10n>2 999 ₽</strong></label></fieldset>
+      <fieldset class="ru-plans">
+        <legend>Hanzi Plus</legend>
+        <label class="ru-plan"><input type="radio" name="plan" value="rub_intl_two_months" checked><span>Two months</span><strong data-plan-price="rub_intl_two_months" data-no-l10n>700 ₽</strong></label>
+        <label class="ru-plan"><input type="radio" name="plan" value="rub_intl_year"><span>One year</span><strong data-plan-price="rub_intl_year" data-no-l10n>3 199 ₽</strong></label>
+      </fieldset>
       <p class="renewal">One payment · no automatic renewal</p>
-      <p class="fineprint" id="card-availability">Cards are accepted only when Robokassa and the issuing bank support the transaction. Prices are in RUB; your bank may convert currency and charge fees.</p>
+      <p class="fineprint" id="card-availability">For eligible Visa and Mastercard cards issued outside Russia. Availability depends on the issuing country and bank. Payment is in RUB; your bank may convert the amount and charge fees.</p>
+      <p class="fineprint"><a href="/en/apps/hanzi-bloom/plus/checkout/robokassa/offer/#card-availability">Check issuing countries</a></p>
       <ol class="steps" aria-label="Purchase steps"><li id="step-email" aria-current="step"><span>1</span>Email</li><li id="step-code"><span>2</span>Code</li><li id="step-plus"><span>3</span>Plus</li></ol>
       <p id="availability" class="notice" role="status">Checking payment availability…</p>
       <h2 id="step-title" tabindex="-1">Where should Plus grow?</h2>
       <p id="step-description">Use the same email as your Russian account in the apps.</p>
-      <p class="fineprint" id="account-guide">After payment, choose the RUB (Russia/Robokassa) account in either app and sign in with the same email. This is not your Play country.</p>
+      <p class="fineprint" id="account-guide">After payment, sign in to Hanzi Bloom or Hanzi Keys with the same email to restore Plus.</p>
       <form id="email-form">
         <label for="email">Account email</label>
         <input id="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="you@example.com">
