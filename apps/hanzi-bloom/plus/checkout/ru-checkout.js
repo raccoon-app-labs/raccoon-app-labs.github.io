@@ -21,7 +21,8 @@
     panda.src = '/plus/assets/keys-panda-960.webp'; panda.width = 960; panda.height = 640;
   }
   const api='https://api1.hanzibloom.ru';
-  let selectedPlan=new URLSearchParams(location.search).get('plan')==='rub_year'?'rub_year':'rub_month';
+  const requestedPlan = new URLSearchParams(location.search).get('plan');
+  let selectedPlan = ['rub_six_months','rub_year'].includes(requestedPlan) ? requestedPlan : 'rub_month';
   let state = {}, catalog = null, challenge = null, busy = false, resendAt = 0;
   let preview = null, quoteReady = false;
   let returnContract = new URLSearchParams(location.search).get('invoiceId');
@@ -39,7 +40,7 @@
   function controls() {
     for (const button of document.querySelectorAll('button:not([data-language-control])')) button.disabled = busy;
     el('send-code').disabled = busy || !catalog;
-    el('pay').disabled = busy || !quoteReady || !state.token || !catalog?.checkoutEnabled || !el('terms').checked || !!state.requestId;
+    el('pay').disabled = busy || !catalog?.plans.some(p=>p.id===selectedPlan) || !quoteReady || !state.token || !catalog?.checkoutEnabled || !el('terms').checked || !!state.requestId;
     el('retry-order').disabled=busy || !catalog?.checkoutEnabled || !el('terms').checked;
     for(const radio of document.querySelectorAll('[name=plan]'))radio.disabled=busy || !!state.requestId || catalog?.plans.find(p => p.id === radio.value)?.purchasable === false;
     el('resend').disabled = busy || Date.now() < resendAt;
@@ -172,15 +173,30 @@
       minimumFractionDigits:minor % 100 ? 2 : 0, maximumFractionDigits:2
     }).format(minor / 100);
   }
+  function termLabel(item, base, price) {
+    const radio = document.querySelector('[name=plan][value="'+item.id+'"]');
+    if (!radio) return;
+    const label = radio.parentElement.querySelector('[data-half]');
+    if (label) {
+      const names = {"en": "Six months", "ru": "Шесть месяцев", "es": "Seis meses", "pt": "Seis meses", "fr": "Six mois", "de": "Sechs Monate", "ar": "ستة أشهر", "hi": "छह महीने", "id": "Enam bulan", "ja": "6か月", "ko": "6개월", "tr": "Altı ay"};
+      label.textContent = names[document.documentElement.lang.split('-')[0]] || names.en;
+    }
+    const saving = base > 0 ? Math.round((base-price)*100/base) : 0;
+    radio.parentElement.dataset.saving = saving > 0 ? '−'+saving+'%' : '';
+  }
   function paintPlan() {
     document.querySelector('.ru-plans').hidden = !!state.order || !!state.requestId;
     if (!catalog) return;
     const available = catalog.plans.find(p => p.purchasable !== false);
-    if (!state.requestPlan && available && !catalog.plans.some(p => p.id === selectedPlan && p.purchasable !== false)) {
+    if (!state.requestPlan && available && catalog.plans.some(p=>p.id===selectedPlan) && !catalog.plans.some(p => p.id === selectedPlan && p.purchasable !== false)) {
       selectedPlan = available.id;
     }
     const plan = state.requestPlan || selectedPlan;
-    for (const radio of document.querySelectorAll('[name=plan]')) radio.checked = radio.value === plan;
+    for (const radio of document.querySelectorAll('[name=plan]')) {
+      radio.parentElement.hidden = !catalog.plans.some(p=>p.id===radio.value);
+      radio.checked = radio.value === plan;
+    }
+    const monthly = catalog.plans.find(p=>p.id==='rub_month');
     for (const item of catalog.plans) {
       const price = document.querySelector('[data-plan-price="'+item.id+'"]');
       if (!price) continue;
@@ -194,10 +210,20 @@
       if (regular) { regular.hidden = !show; regular.textContent = rubles(base); }
       if (label) label.hidden = !show;
       price.textContent = rubles(amount);
+      termLabel(item, (monthly.regularAmountMinor ?? monthly.baseAmountMinor ?? monthly.amountMinor)*item.months, base);
       if (item.id === plan) el('pay-amount').textContent = rubles(item.amountMinor);
     }
   }
-  function validCatalog(config){return config.environment==='production' && config.homeRegion==='ru' && config.autoRenew===false && config.termsVersion==='2026-10-26-web-1' && APPS.every(app=>config.sharedApps?.includes(app)) && ['rub_month','rub_year'].every((id,i)=>config.plans?.some(p=>p.id===id && p.currency==='RUB' && p.months===(i?12:1) && Number.isSafeInteger(p.amountMinor) && p.amountMinor>0));}
+  function validCatalog(config) {
+    if (config.environment !== 'production' || config.homeRegion !== 'ru' || config.autoRenew !== false
+        || typeof config.checkoutEnabled !== 'boolean' || config.termsVersion !== '2026-10-26-web-1'
+        || !Array.isArray(config.sharedApps) || !APPS.every(app => config.sharedApps.includes(app))
+        || !Array.isArray(config.plans) || ![2, 3].includes(config.plans.length)) return false;
+    const valid = (id, months) => config.plans.some(p => p?.id === id && p.currency === 'RUB'
+      && p.months === months && Number.isSafeInteger(p.amountMinor) && p.amountMinor > 0);
+    if (!valid('rub_month', 1)) return false;
+    return 1 + Number(valid('rub_six_months', 6)) + Number(valid('rub_year', 12)) === config.plans.length;
+  }
   async function purchase(){
     if(!state.token || !catalog?.checkoutEnabled || !el('terms').checked || (!state.requestId && !quoteReady))return;
     const fresh=await call('/v1/web/robokassa/catalog');if(!validCatalog(fresh))throw new Failure(503);

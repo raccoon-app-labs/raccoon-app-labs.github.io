@@ -26,16 +26,13 @@
   }catch{/* Missing or incorrect gateway stays closed; never fall back to the RU root. */}
   const termsVersion=document.querySelector('meta[name="hanzi-terms-version"]').content;
   const pricingVersion = '2026-12-15-robokassa-intl-1';
-  const expectedPlans = [
-    { id: 'rub_intl_two_months', currency: 'RUB', months: 2, amountMinor: 70000 },
-    { id: 'rub_intl_year', currency: 'RUB', months: 12, amountMinor: 319900 },
-  ];
+  const expectedPlans = {rub_intl_two_months:2, rub_intl_six_months:6, rub_intl_year:12};
   const invoicePattern=/^[1-9]\d{0,9}$/;
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const uncertain='We could not confirm the result. Check your Plus again later; do not pay twice.';
   let state={},catalog=null,challenge=null,busy=false,ready=false,resendAt=0,revision=0,recoverWhenIdle=false;
   const requestedPlan = new URLSearchParams(location.search).get('plan');
-  let selectedPlan = ['rub_intl_year', 'rub_year'].includes(requestedPlan) ? 'rub_intl_year' : 'rub_intl_two_months';
+  let selectedPlan = requestedPlan === 'rub_intl_six_months' ? requestedPlan : ['rub_intl_year', 'rub_year'].includes(requestedPlan) ? 'rub_intl_year' : 'rub_intl_two_months';
   let returnInvoice=new URLSearchParams(location.search).get('invoiceId');
   class Failure extends Error{constructor(status){super('Request failed');this.status=status;}}
   function save(){try{sessionStorage.setItem(STORAGE,JSON.stringify(state));}catch{throw new Failure(507);}}
@@ -44,7 +41,7 @@
   function controls(){
     for(const button of document.querySelectorAll('button:not([data-language-control])'))button.disabled=busy;
     el('send-code').disabled=busy||!ready;
-    el('pay').disabled=busy||!catalog?.checkoutEnabled||!el('terms').checked||!!state.requestId||!!pending();
+    el('pay').disabled=busy||!plan(catalog,selectedPlan)||!catalog?.checkoutEnabled||!el('terms').checked||!!state.requestId||!!pending();
     el('continue-payment').disabled=busy||!catalog?.checkoutEnabled||!!state.order?.fulfillmentPending;
     el('retry-order').disabled=busy;
     for(const radio of document.querySelectorAll('[name=plan]'))radio.disabled=busy||!!state.requestId||!!pending();
@@ -107,8 +104,12 @@
       && typeof config.checkoutEnabled === 'boolean' && config.autoRenew === false
       && config.termsVersion === termsVersion && config.pricingVersion === pricingVersion
       && Array.isArray(config.sharedApps) && APPS.every(id => config.sharedApps.includes(id))
-      && Array.isArray(config.plans) && config.plans.length === expectedPlans.length
-      && expectedPlans.every(expected => config.plans.some(value => sameQuote(expected, value)));
+      && Array.isArray(config.plans) && [2,3].includes(config.plans.length)
+      && new Set(config.plans.map(p=>p.id)).size === config.plans.length
+      && config.plans.some(p=>p.id==='rub_intl_two_months')
+      && config.plans.every(p=>Object.prototype.hasOwnProperty.call(expectedPlans,p.id) && expectedPlans[p.id]===p.months
+        && p.currency==='RUB' && Number.isSafeInteger(p.amountMinor)
+        && p.amountMinor>=50000 && p.amountMinor<=5300000);
   }
   function plan(config,id){return config?.plans?.find(value=>value.id===id);}
   function sameQuote(left,right){return left&&right&&left.id===right.id&&left.currency===right.currency
@@ -116,16 +117,32 @@
   function amountText(amount){return new Intl.NumberFormat(document.documentElement.lang||'en',{style:'currency',currency:'RUB',currencyDisplay:'narrowSymbol',
     minimumFractionDigits:amount%100?2:0,maximumFractionDigits:2}).format(amount/100);}
   function acceptedOrder(order) {
-    const expected = expectedPlans.find(value => value.id === order.planId);
+    const expected = plan(catalog,order.planId);
     if (!expected || order.currency !== expected.currency || order.amountMinor !== expected.amountMinor) return false;
     return !state.requestId || (order.amountMinor === state.requestAmountMinor
       && order.planId === state.requestPlan && state.requestTerms === termsVersion
       && state.requestPricingVersion === pricingVersion);
   }
+  function termLabel(item, base, price) {
+    const radio = document.querySelector('[name=plan][value="'+item.id+'"]');
+    if (!radio) return;
+    const label = radio.parentElement.querySelector('[data-half]');
+    if (label) {
+      const names = {"en": "Six months", "ru": "Шесть месяцев", "es": "Seis meses", "pt": "Seis meses", "fr": "Six mois", "de": "Sechs Monate", "ar": "ستة أشهر", "hi": "छह महीने", "id": "Enam bulan", "ja": "6か月", "ko": "6개월", "tr": "Altı ay"};
+      label.textContent = names[document.documentElement.lang.split('-')[0]] || names.en;
+    }
+    const saving = base > 0 ? Math.round((base-price)*100/base) : 0;
+    radio.parentElement.dataset.saving = saving > 0 ? '−'+saving+'%' : '';
+  }
   function paintPlan(){
     const id=state.requestPlan||state.order?.planId||selectedPlan;
-    for(const radio of document.querySelectorAll('[name=plan]'))radio.checked=radio.value===id;
-    for(const value of catalog?.plans||[]){const target=document.querySelector('[data-plan-price="'+value.id+'"]');
+    for(const radio of document.querySelectorAll('[name=plan]')){
+      radio.parentElement.hidden = catalog ? !plan(catalog,radio.value) : radio.value==='rub_intl_six_months';
+      radio.checked = radio.value===id;
+    }
+    for(const value of catalog?.plans||[]){
+      termLabel(value,plan(catalog,'rub_intl_two_months').amountMinor*value.months/2,value.amountMinor);
+      const target=document.querySelector('[data-plan-price="'+value.id+'"]');
       if(target)target.textContent=amountText(value.amountMinor);}
     el('pay-amount').textContent=document.querySelector('[data-plan-price="'+id+'"]')?.textContent||'';
   }

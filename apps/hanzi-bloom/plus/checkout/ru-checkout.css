@@ -7,3 +7,8 @@
 .ru-plan [hidden],.ru-plans[hidden]{display:none!important}
 .ru-plan strong[data-plan-price]{font-size:clamp(19px,5vw,29px);white-space:normal;overflow-wrap:anywhere}
 @media(max-width:380px){.ru-plans{grid-template-columns:1fr}.ru-plan{gap:4px;padding-block:10px}.ru-plan:has(:checked){padding-block:9px}}
+.ru-plans .ru-plan[hidden]{display:none!important}
+.ru-plans{min-inline-size:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+.ru-plan{min-width:0}
+.ru-plan strong{overflow-wrap:anywhere}
+.ru-plan[data-saving]:not([data-saving=""])::after{content:attr(data-saving);font-weight:700;font-size:14px}

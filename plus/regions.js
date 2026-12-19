@@ -35,6 +35,9 @@
   card.querySelector('ul').replaceChildren(included);
  }
  function displayPlans(foreign,copy) {
+  const half = domesticGrid.querySelector('[data-six]');
+  if(half)set(half,({"en": "Six months", "ru": "Шесть месяцев", "es": "Seis meses", "pt": "Seis meses", "fr": "Six mois", "de": "Sechs Monate", "ar": "ستة أشهر", "hi": "छह महीने", "id": "Enam bulan", "ja": "6か月", "ko": "6개월", "tr": "Altı ay"})[language()]||'Six months');
+
   const active = foreign ? foreignGrid : domesticGrid;
   const previous = foreign ? domesticGrid : foreignGrid;
   if (previous.parentNode) previous.replaceWith(active);
@@ -46,10 +49,10 @@
   set(internationalIntro,copy.card);
   const format = new Intl.NumberFormat(language(), {style:'currency',currency:'RUB',currencyDisplay:'narrowSymbol',maximumFractionDigits:0});
   cards.forEach((card,i) => {
-   const id = i ? 'rub_intl_year' : 'rub_intl_two_months';
+   const id = ['rub_intl_two_months','rub_intl_six_months','rub_intl_year'][i];
    set(card.querySelector('.eyebrow'),'RUB · Robokassa');
-   set(card.querySelector('h2'), i ? copy.year : copy.twoMonths);
-   set(card.querySelector('.ru-price'),format.format(i ? 3199 : 700));
+   set(card.querySelector('h2'), [copy.twoMonths,({"en": "Six months", "ru": "Шесть месяцев", "es": "Seis meses", "pt": "Seis meses", "fr": "Six mois", "de": "Sechs Monate", "ar": "ستة أشهر", "hi": "छह महीने", "id": "Enam bulan", "ja": "6か月", "ko": "6개월", "tr": "Altı ay"})[language()]||'Six months',copy.year][i]);
+   set(card.querySelector('.ru-price'),format.format([700,1932,3654][i]));
    const link = card.querySelector('.action');
    link.dataset.intlPlan=id;
    link.href=checkout(id);
@@ -81,7 +84,7 @@
    set(choice.querySelector('small'),'RUB · Robokassa');
    set(choice.querySelector(':scope>span'),'₽');
    displayPlans(!ru,copy);
-   set(document.querySelector('#mobile-buybar small'),ru?'RUB · Robokassa':'700 ₽ / 3 199 ₽');
+   set(document.querySelector('#mobile-buybar small'),ru?'RUB · Robokassa':'700 ₽ / 1 932 ₽ / 3 654 ₽');
   }
   if(hanzi){document.querySelector('.skip-link').href='#app-panel';for(const link of document.querySelectorAll('.hero-actions [data-checkout],#mobile-buybar [data-checkout]'))link.href='#plus';document.querySelector('.account-link').href=checkout();}
   for(const link of panel.querySelectorAll('[data-ru-web-plan]'))link.href=checkout(link.dataset.ruWebPlan);
