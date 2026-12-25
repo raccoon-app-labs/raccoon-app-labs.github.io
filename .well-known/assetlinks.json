@@ -9,5 +9,15 @@
         "0C:72:F1:87:27:53:2B:E0:62:19:2C:E6:D8:8A:94:A8:4B:BD:42:4E:08:35:DB:98:D5:2C:49:EA:4A:D5:34:73"
       ]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.enotessa.chinesekeys",
+      "sha256_cert_fingerprints": [
+        "55:92:57:27:92:A9:57:3C:E5:69:7A:97:01:CF:56:A3:3E:51:52:01:7C:1B:3D:FB:E4:F2:3F:48:17:91:F8:1F"
+      ]
+    }
   }
 ]
