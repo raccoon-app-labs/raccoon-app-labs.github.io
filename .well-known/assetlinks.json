@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.enotessa.hanzi",
+      "sha256_cert_fingerprints": [
+        "45:63:CE:04:C7:05:E6:52:7E:F4:B6:92:FB:60:76:56:43:1D:8D:94:96:D6:66:92:74:D6:44:0E:AD:B0:5C:24",
+        "0C:72:F1:87:27:53:2B:E0:62:19:2C:E6:D8:8A:94:A8:4B:BD:42:4E:08:35:DB:98:D5:2C:49:EA:4A:D5:34:73"
+      ]
+    }
+  }
+]
